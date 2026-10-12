@@ -288,24 +288,24 @@ local function grep_and_open_odin_token_async()
   local safe_word = vim.fn.escape(word, "\\/.*$^~[]")
 
   local first_vim_patterns = {
-    string.format("\\<%s\\>\\s*::\\s*proc", safe_word),
-    string.format("\\<%s\\>\\s*::\\s*struct", safe_word),
-    string.format("\\<%s\\>\\s*::\\s*enum", safe_word),
+    string.format("\"\\@<!\\<%s\\>\\s*::\\s*proc", safe_word),
+    string.format("\"\\@<!\\<%s\\>\\s*::\\s*struct", safe_word),
+    string.format("\"\\@<!\\<%s\\>\\s*::\\s*enum", safe_word),
   }
   local first_rg_patterns = {
-    string.format("\\b%s\\b\\s*::\\s*proc", safe_word),
-    string.format("\\b%s\\b\\s*::\\s*struct", safe_word),
-    string.format("\\b%s\\b\\s*::\\s*enum", safe_word),
+    string.format("(?<!\")\\b%s\\b\\s*::\\s*proc", safe_word),
+    string.format("(?<!\")\\b%s\\b\\s*::\\s*struct", safe_word),
+    string.format("(?<!\")\\b%s\\b\\s*::\\s*enum", safe_word),
   }
   local second_vim_patterns = {
-    string.format("\\<%s\\>\\s*::", safe_word),
-    string.format("\\<%s\\>\\s*:\\s*.*=", safe_word),
-    string.format("\\<%s\\>\\s*:", safe_word),
+    string.format("\"\\@<!\\<%s\\>\\s*::", safe_word),
+    string.format("\"\\@<!\\<%s\\>\\s*:\\s*.*=", safe_word),
+    string.format("\"\\@<!\\<%s\\>\\s*:", safe_word),
   }
   local second_rg_patterns = {
-    string.format("\\b%s\\b\\s*::", safe_word),
-    string.format("\\b%s\\b\\s*:\\s*.*=", safe_word),
-    string.format("\\b%s\\b\\s*:", safe_word),
+    string.format("(?<!\")\\b%s\\b\\s*::", safe_word),
+    string.format("(?<!\")\\b%s\\b\\s*:\\s*.*=", safe_word),
+    string.format("(?<!\")\\b%s\\b\\s*:", safe_word),
   }
 
   -- 1. Try first patterns in buffer
@@ -404,7 +404,7 @@ local function rg_replace()
 
     print("Quickfix populated. Run:")
     vim.fn.feedkeys(
-      ":" .. "cfdo %s/\\<" .. word .. "\\>/REPLACEMENT/gc",
+      ":" .. "cfdo %s/\\<" .. word .. "\\>/REPLACEMENT/g",
       "n"
     )
 end

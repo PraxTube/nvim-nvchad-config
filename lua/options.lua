@@ -179,28 +179,37 @@ vim.api.nvim_create_autocmd("BufWritePost", {
 local ns = vim.api.nvim_create_namespace("comment_fill")
 
 local function render_visible_comment_fills()
-    local bufnr = vim.api.nvim_get_current_buf()
-    local win = vim.api.nvim_get_current_win()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local win = vim.api.nvim_get_current_win()
 
-    vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
+  vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
 
-    local top = vim.fn.line("w0", win) - 1
-    local bottom = vim.fn.line("w$", win) - 1
-    local width = math.min(80, vim.api.nvim_win_get_width(win))
+  local top = vim.fn.line("w0", win) - 1
+  local bottom = vim.fn.line("w$", win) - 1
+  local width = math.min(80, vim.api.nvim_win_get_width(win))
 
-    for lnum = top, bottom do
-        local line = vim.api.nvim_buf_get_lines(bufnr, lnum, lnum + 1, false)[1]
-            if line and line:match("^//%s*%-%-%-") then
-                local col = #line
-                local remaining = math.max(0, width - col - 1)
+  for lnum = top, bottom do
+    local line = vim.api.nvim_buf_get_lines(bufnr, lnum, lnum + 1, false)[1]
+      if line and line:match("^%s*//%s*%-") then
+        local col = #line
+        local remaining = math.max(0, width - col - 1)
 
-                vim.api.nvim_buf_set_extmark(bufnr, ns, lnum, col, {
-                virt_text = { { string.rep("=", remaining), "Comment" } },
-                virt_text_pos = "eol",
-                hl_mode = "combine",
-              })
-        end
-    end
+        vim.api.nvim_buf_set_extmark(bufnr, ns, lnum, col, {
+          virt_text = { { string.rep("=", remaining), "Comment" } },
+          virt_text_pos = "eol",
+          hl_mode = "combine",
+        })
+      elseif line and line:match("^%s*//%s*%~") then
+        local col = #line
+        local remaining = math.max(0, width - col - 1)
+
+        vim.api.nvim_buf_set_extmark(bufnr, ns, lnum, col, {
+          virt_text = { { string.rep("~", remaining), "Comment" } },
+          virt_text_pos = "eol",
+          hl_mode = "combine",
+        })
+      end
+  end
 end
 
 vim.api.nvim_create_autocmd({
