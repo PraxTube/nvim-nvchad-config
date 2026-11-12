@@ -306,6 +306,7 @@ local function grep_and_open_odin_token_async()
     string.format("(?<!\")\\b%s\\b\\s*::", safe_word),
     string.format("(?<!\")\\b%s\\b\\s*:\\s*.*=", safe_word),
     string.format("(?<!\")\\b%s\\b\\s*:", safe_word),
+    string.format("(?<!\")\\b%s\\b,", safe_word),
   }
 
   -- 1. Try first patterns in buffer
