@@ -5,6 +5,8 @@ require "nvchad.options"
 -- local o = vim.o
 -- o.cursorlineopt ='both' -- to enable cursorline!
 
+-- No fold
+vim.opt.foldenable = false
 
 vim.cmd('autocmd FileType c setlocal shiftwidth=4')
 vim.cmd('autocmd FileType c setlocal tabstop=4')
