@@ -66,6 +66,12 @@ vim.cmd('autocmd FileType glsl setlocal tabstop=4')
 vim.cmd('autocmd FileType make setlocal shiftwidth=4')
 vim.cmd('autocmd FileType make setlocal tabstop=4')
 
+vim.cmd('autocmd FileType dosbatch setlocal shiftwidth=4')
+vim.cmd('autocmd FileType dosbatch setlocal tabstop=4')
+
+vim.cmd('autocmd FileType sh setlocal shiftwidth=4')
+vim.cmd('autocmd FileType sh setlocal tabstop=4')
+
 vim.api.nvim_create_autocmd("FileType", {
     pattern = "odin",
     callback = function()
@@ -128,24 +134,6 @@ vim.api.nvim_create_autocmd("BufEnter", {
     end,
 })
 
--- vim.api.nvim_create_autocmd({ "BufEnter" }, {
---   pattern = "*/atlas.odin",
---   callback = function(args)
---         vim.treesitter.stop(args.buf)
---         vim.cmd("syntax on")
---         -- vim.notify("❌ Disabled TS", vim.log.levels.INFO)
---   end,
--- })
---
--- vim.api.nvim_create_autocmd({ "BufLeave" }, {
---   pattern = "*/atlas.odin",
---   callback = function(args)
---         vim.cmd("syntax off")
---         vim.treesitter.start(args.buf)
---         -- vim.notify("✅ Enabled TS", vim.log.levels.INFO)
---   end,
--- })
-
 vim.filetype.add({
     extension = {
         ldtk = "json",
@@ -167,13 +155,24 @@ vim.api.nvim_set_hl(0, "GitSignsCurrentLineBlame", {
   italic = true,
 })
 
-vim.api.nvim_create_autocmd("BufWritePost", {
+vim.api.nvim_create_autocmd("BufWritePre", {
   pattern = "*.odin",
   callback = function()
-    -- local view = vim.fn.winsaveview()
-    vim.cmd("silent! !odinfmt -w %")
-    vim.cmd("checktime")
-    -- vim.fn.winrestview(view)
+    local bufnr = vim.api.nvim_get_current_buf()
+    local view = vim.fn.winsaveview()
+
+    local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+    local input = table.concat(lines, "\n") .. "\n"
+
+    local output = vim.fn.system("odinfmt -stdin", input)
+    if vim.v.shell_error ~= 0 then
+        vim.notify("odinfmt failed:\n" .. output, vim.log.levels.ERROR)
+        return
+    end
+
+    output = output:gsub("\n$", "")
+    vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, output)
+    vim.fn.winrestview(view)
   end,
 })
 
